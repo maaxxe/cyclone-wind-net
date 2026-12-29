@@ -1,0 +1,43 @@
+cyclone/
+├── pyproject.toml          # dépendances (uv)
+├── uv.lock
+├── .envrc                  # activation du venv (direnv)
+├── .gitignore              # data/, runs/, *.pt
+├── README.md
+│
+├── configs/
+│   ├── baseline.yaml
+│   ├── convnext.yaml
+│   └── temporel.yaml
+│
+├── data/                   # non versionné
+│   ├── train/              # images .jpg
+│   ├── training_set_features.csv
+│   └── training_set_labels.csv
+│
+├── splits/                 # versionné, figé
+│   ├── train.csv
+│   ├── val.csv
+│   └── test.csv
+│
+├── notebooks/
+│   ├── 01_exploration.ipynb
+│   └── 02_kaggle_train.ipynb
+│
+├── src/cyclone/
+│   ├── __init__.py
+│   ├── config.py           # chemins PC / Kaggle
+│   ├── data.py             # Dataset et séquences
+│   ├── split.py            # découpage par tempête
+│   ├── models.py           # baseline, ConvNeXt, temporel
+│   ├── train.py            # entraînement (mono-GPU et DDP)
+│   └── evaluate.py         # RMSE, courbes, Grad-CAM
+│
+├── app/                    # démo Hugging Face Spaces
+│   ├── app.py              # interface Gradio
+│   └── requirements.txt
+│
+├── tests/
+│   └── test_split.py       # aucune tempête partagée entre les splits
+│
+└── runs/                   # checkpoints et logs, non versionnés
