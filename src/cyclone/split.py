@@ -5,20 +5,41 @@ import pandas as pd
 from sklearn.model_selection import GroupShuffleSplit
 
 RAW = Path("data/raw")
-PREFIXE = "nasa_tropical_storm_competition_train"
+PREFIXES = (
+    "nasa_tropical_storm_competition_train",
+    "nasa_tropical_storm_competition_test",
+)
 
 def index():
     lignes = []
-    for src in sorted((RAW / f"{PREFIXE}_source").glob(f"{PREFIXE}_source_*")):
-        nom = src.name.replace("_source_", "_labels_")
-        feat = json.loads((src / "features.json").read_text())
-        lab = json.loads((RAW / f"{PREFIXE}_labels" / nom / "labels.json").read_text())
-        lignes.append({
-            "image": str(src / "image.jpg"),
-            "storm_id": feat["storm_id"],
-            "relative_time": int(feat["relative_time"]),
-            "wind_speed": int(lab["wind_speed"]),
-        })
+    for prefixe in PREFIXES:
+        source_dir = RAW / f"{prefixe}_source"
+        labels_dir = RAW / f"{prefixe}_labels"
+        for src in sorted(source_dir.glob(f"{prefixe}_source_*")):
+            if not src.is_dir():
+                continue
+
+            nom = src.name.replace("_source_", "_labels_", 1)
+            image = src / "image.jpg"
+            features = src / "features.json"
+            labels = labels_dir / nom / "labels.json"
+            # Les entrées d'index doivent toutes être exploitables pour
+            # l'apprentissage supervisé : ne pas masquer une annotation absente.
+            if not (image.is_file() and features.is_file() and labels.is_file()):
+                raise FileNotFoundError(
+                    f"Données incomplètes pour {src.name}: "
+                    f"image={image.is_file()}, features={features.is_file()}, "
+                    f"labels={labels.is_file()}"
+                )
+
+            feat = json.loads(features.read_text())
+            lab = json.loads(labels.read_text())
+            lignes.append({
+                "image": str(image),
+                "storm_id": feat["storm_id"],
+                "relative_time": int(feat["relative_time"]),
+                "wind_speed": int(lab["wind_speed"]),
+            })
     return pd.DataFrame(lignes)
 
 def couper(d, taille):
@@ -29,6 +50,7 @@ def couper(d, taille):
 def main():
     df = index()
     assert len(df), "Aucune image trouvée : vérifie les chemins"
+    print("Images annotées indexées :", len(df))
     train, reste = couper(df, 0.30)
     val, test = couper(reste, 0.50)
     Path("splits").mkdir(exist_ok=True)
