@@ -2,7 +2,6 @@
 name = "cyclone"
 version = "0.1.0"
 description = "Estimation de la vitesse des vents d'un cyclone par imagerie satellite"
-readme = "README.md"
 authors = [
     { name = "maaxxe", email = "maxime.robin@reseau.eseo.fr" }
 ]
@@ -21,5 +20,17 @@ dependencies = [
 cyclone = "cyclone:main"
 
 [build-system]
-requires = ["uv_build>=0.13.6,<0.14.0"]
-build-backend = "uv_build"
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[project.optional-dependencies]
+dev = [
+    "ipykernel>=7.4.0",
+    "jupyterlab>=4.7.0",
+]

@@ -1,7 +1,6 @@
 cyclone/
-├── pyproject.toml          # dépendances (uv)
-├── uv.lock
-├── .envrc                  # activation du venv (direnv)
+├── pyproject.toml          # dépendances Python et configuration du paquet
+├── .envrc                  # activation de .venv (direnv)
 ├── .gitignore              # data/, runs/, *.pt
 ├── README.md
 │
